@@ -607,3 +607,72 @@ body.theme-dark .form-select {
   border-color: #334155 !important;
   color: #f8fafc !important;
 }
+
+
+/* === EDUCLOUD SIGNATURE STYLES (UNIQUE PROMO 2026-2027) === */
+
+/* 1. Barre de progression néon en haut de l'écran */
+#scrollProgressBar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0%;
+  background: linear-gradient(90deg, #2563eb, #06b6d4, #8b5cf6);
+  box-shadow: 0 0 10px rgba(37, 99, 235, 0.65);
+  z-index: 9999;
+  transition: width 0.1s ease-out;
+  pointer-events: none;
+}
+
+/* 2. Sélection de texte personnalisée */
+::selection {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+/* 3. Scrollbars personnalisées ultra-fines */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #93c5fd, #6366f1);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #3b82f6, #4f46e5);
+}
+
+/* 4. Effet Shimmer (reflet lumineux diagonal) au survol des cartes KPI */
+.stat-card {
+  position: relative;
+  overflow: hidden;
+}
+.stat-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+.stat-card:hover::after {
+  left: 140%;
+}
+
+/* 5. Effet de pulsation douce sur le badge SaaS du logo */
+.brand-saas-badge {
+  animation: saasBadgeGlow 3s ease-in-out infinite;
+}
+@keyframes saasBadgeGlow {
+  0%, 100% { box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3); }
+  50% { box-shadow: 0 2px 14px rgba(6, 182, 212, 0.65); }
+}
