@@ -410,6 +410,14 @@
       </div>
 
       <div class="topbar-right">
+        <button class="btn btn-sm btn-light border d-none d-md-inline-flex align-items-center gap-2 px-3 rounded-pill shadow-xs" type="button" id="cmdkTrigger" title="Recherche rapide (Ctrl+K)">
+          <i class="fa-solid fa-magnifying-glass text-muted fa-xs"></i>
+          <span class="text-muted small">Rechercher...</span>
+          <kbd class="bg-white border text-muted px-1 rounded" style="font-size:0.68rem;">Ctrl+K</kbd>
+        </button>
+        <button class="btn btn-sm btn-light border rounded-circle d-inline-flex align-items-center justify-content-center" type="button" id="themeToggleBtn" title="Changer le thème (Clair / Sombre)" style="width:34px;height:34px;">
+          <i class="fa-solid fa-moon text-primary" id="themeToggleIcon"></i>
+        </button>
         {% if g.accessible_schools and g.accessible_schools|length > 1 %}
         <div class="dropdown">
           <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" style="border-radius:11px; font-size:0.8rem;">
@@ -632,5 +640,90 @@ if (!document.getElementById('rippleStyle')) {
 </script>
 
 <script src="{{ url_for('static', filename='pwa-register.js') }}"></script>
+
+<!-- Command Palette Modal (Ctrl+K) -->
+<div class="modal fade" id="cmdkModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+      <div class="p-3 border-bottom d-flex align-items-center gap-2 bg-light">
+        <i class="fa-solid fa-magnifying-glass text-primary"></i>
+        <input type="text" id="cmdkInput" class="form-control border-0 bg-transparent shadow-none" placeholder="Aller vers un module (ex: Élèves, BI, Paiements, Emploi du temps)..." autocomplete="off">
+        <span class="badge bg-secondary-subtle text-secondary">ESC</span>
+      </div>
+      <div class="list-group list-group-flush p-2" id="cmdkResults" style="max-height: 320px; overflow-y: auto;"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  // 1. Dark / Light Theme Toggle
+  var themeBtn = document.getElementById('themeToggleBtn');
+  var themeIcon = document.getElementById('themeToggleIcon');
+  function applyTheme(mode) {
+    if (mode === 'dark') {
+      document.body.classList.add('theme-dark');
+      if (themeIcon) { themeIcon.className = 'fa-solid fa-sun text-warning'; }
+    } else {
+      document.body.classList.remove('theme-dark');
+      if (themeIcon) { themeIcon.className = 'fa-solid fa-moon text-primary'; }
+    }
+  }
+  var savedTheme = localStorage.getItem('educloud_theme') || 'light';
+  applyTheme(savedTheme);
+  if (themeBtn) {
+    themeBtn.addEventListener('click', function() {
+      var next = document.body.classList.contains('theme-dark') ? 'light' : 'dark';
+      localStorage.setItem('educloud_theme', next);
+      applyTheme(next);
+    });
+  }
+
+  // 2. Command Palette (Ctrl+K)
+  var trigger = document.getElementById('cmdkTrigger');
+  var modalEl = document.getElementById('cmdkModal');
+  var inputEl = document.getElementById('cmdkInput');
+  var resultsEl = document.getElementById('cmdkResults');
+  if (modalEl && inputEl && resultsEl && typeof bootstrap !== 'undefined') {
+    var cmdkModal = new bootstrap.Modal(modalEl);
+    var navLinks = Array.from(document.querySelectorAll('.side-nav .side-link')).map(function(a) {
+      var icon = a.querySelector('i');
+      return {
+        label: a.textContent.trim(),
+        href: a.getAttribute('href'),
+        icon: icon ? icon.className : 'fa-solid fa-arrow-right'
+      };
+    });
+    function renderResults(q) {
+      var query = (q || '').toLowerCase();
+      var filtered = navLinks.filter(function(item) {
+        return item.label.toLowerCase().indexOf(query) !== -1;
+      });
+      resultsEl.innerHTML = filtered.length ? filtered.map(function(item) {
+        return '<a href="' + item.href + '" class="list-group-item list-group-item-action border-0 rounded-3 d-flex align-items-center gap-3 py-2 px-3">' +
+               '<i class="' + item.icon + ' text-primary"></i>' +
+               '<span class="fw-semibold">' + item.label + '</span>' +
+               '</a>';
+      }).join('') : '<div class="text-center text-muted py-3 small">Aucun module trouvé</div>';
+    }
+    function openCmdk() {
+      renderResults('');
+      inputEl.value = '';
+      cmdkModal.show();
+      setTimeout(function() { inputEl.focus(); }, 200);
+    }
+    if (trigger) trigger.addEventListener('click', openCmdk);
+    document.addEventListener('keydown', function(e) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        openCmdk();
+      }
+    });
+    inputEl.addEventListener('input', function() {
+      renderResults(inputEl.value);
+    });
+  }
+})();
+</script>
 </body>
 </html>

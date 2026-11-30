@@ -526,3 +526,84 @@ body:not(.auth-body) .app-main {
   border-top: 1px solid #e2e8f0;
   color: #64748b;
 }
+
+
+/* === EDUCLOUD DARK MODE (1-CLICK TOGGLE) === */
+body.theme-dark,
+body.theme-dark .app-main {
+  background: #0b1120 !important;
+  color: #e2e8f0 !important;
+}
+body.theme-dark .sidebar {
+  background: #0f172a !important;
+  box-shadow: 2px 0 20px rgba(0, 0, 0, 0.45), 1px 0 0 #1e293b !important;
+}
+body.theme-dark .brand {
+  background: #0f172a !important;
+  border-bottom-color: #1e293b !important;
+}
+body.theme-dark .brand-title,
+body.theme-dark .sidebar-user strong {
+  color: #f8fafc !important;
+}
+body.theme-dark .side-link {
+  color: #94a3b8 !important;
+}
+body.theme-dark .side-link:hover {
+  background: #1e293b !important;
+  color: #ffffff !important;
+}
+body.theme-dark .side-link.is-active {
+  background: rgba(37, 99, 235, 0.2) !important;
+  color: #60a5fa !important;
+}
+body.theme-dark .nav-icon,
+body.theme-dark .sidebar-user {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+}
+body.theme-dark .topbar,
+body.theme-dark .app-footer {
+  background: rgba(15, 23, 42, 0.88) !important;
+  border-color: #1e293b !important;
+  color: #cbd5e1 !important;
+}
+body.theme-dark .card,
+body.theme-dark .card-header,
+body.theme-dark .card-footer,
+body.theme-dark .modal-content,
+body.theme-dark .quick-action-card,
+body.theme-dark .bi-tab-nav-bar {
+  background: #111827 !important;
+  border-color: #1f2937 !important;
+  color: #e2e8f0 !important;
+}
+body.theme-dark .stat-card {
+  background: linear-gradient(145deg, #111827 0%, #1e293b 100%) !important;
+  border-color: #334155 !important;
+  color: #f8fafc !important;
+}
+body.theme-dark .stat-card strong,
+body.theme-dark .page-heading h1,
+body.theme-dark .page-header h2,
+body.theme-dark h1, body.theme-dark h2, body.theme-dark h3, body.theme-dark h4, body.theme-dark h5 {
+  color: #f8fafc !important;
+}
+body.theme-dark .table thead th {
+  background: #1e293b !important;
+  color: #cbd5e1 !important;
+  border-color: #334155 !important;
+}
+body.theme-dark .table tbody td {
+  color: #e2e8f0 !important;
+  border-color: #1f2937 !important;
+}
+body.theme-dark .table tbody tr:hover td {
+  background: #1e293b !important;
+}
+body.theme-dark .form-control,
+body.theme-dark .form-select {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+  color: #f8fafc !important;
+}
