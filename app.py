@@ -434,9 +434,9 @@ def init_db():
                        ("comptable", generate_password_hash("compta123"), "accountant", "Sihem Mansouri", "compta@educloud.tn", 1))
 
         # Initialisation complète avec le jeu de données tunisien (DT)
-        if not db.execute("SELECT 1 FROM demo_seed WHERE seed_key='school-multi-tenant-isolation-v3'").fetchone():
+        if not db.execute("SELECT 1 FROM demo_seed WHERE seed_key='school-multi-tenant-isolation-v4'").fetchone():
             seed_demo_data(db)
-            db.execute("INSERT OR REPLACE INTO demo_seed(seed_key,created_at) VALUES(?,?)", ("school-multi-tenant-isolation-v3", datetime.now().isoformat(timespec="seconds")))
+            db.execute("INSERT OR REPLACE INTO demo_seed(seed_key,created_at) VALUES(?,?)", ("school-multi-tenant-isolation-v4", datetime.now().isoformat(timespec="seconds")))
 
         db.commit()
     except sqlite3.OperationalError as e:
@@ -683,6 +683,16 @@ def seed_demo_data(db):
         "INSERT INTO evaluations(title,subject_id,class_id,evaluation_date,max_score,school_year,eval_type,start_time,end_time,room_id,instructions) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
         ("Évaluation de français - période 1", subject_ids[("CP", "Français")], class_map["CP-A"], (today - timedelta(days=2)).isoformat(), 20, year, "Contrôle Continu", "08:30", "09:30", room_ids[0], "Dictée et lecture suivie."),
     ).lastrowid
+    ev_cp_math = db.execute(
+        "INSERT INTO evaluations(title,subject_id,class_id,evaluation_date,max_score,school_year,eval_type,start_time,end_time,room_id,instructions) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+        ("Contrôle de Mathématiques - Nombres & Calcul", subject_ids[("CP", "Mathématiques")], class_map["CP-A"], (today - timedelta(days=1)).isoformat(), 20, year, "Contrôle Continu", "10:00", "11:00", room_ids[0], "Additions et problèmes simples."),
+    ).lastrowid
+    ev_cp_monde = db.execute(
+        "INSERT INTO evaluations(title,subject_id,class_id,evaluation_date,max_score,school_year,eval_type,start_time,end_time,room_id,instructions) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+        ("Évaluation Découverte du Monde", subject_ids[("CP", "Découverte du monde")], class_map["CP-A"], (today - timedelta(days=3)).isoformat(), 20, year, "Devoir Surveillé", "14:00", "15:00", room_ids[0], "Les saisons et l'environnement."),
+    ).lastrowid
+    db.execute("INSERT OR REPLACE INTO grades(evaluation_id,student_id,score,comment) VALUES(?,?,?,?)", (ev_cp_math, students[0][0], 18.5, "Excellent raisonnement !"))
+    db.execute("INSERT OR REPLACE INTO grades(evaluation_id,student_id,score,comment) VALUES(?,?,?,?)", (ev_cp_monde, students[0][0], 17.0, "Très bien, élève curieuse et appliquée."))
     ev_ce1 = db.execute(
         "INSERT INTO evaluations(title,subject_id,class_id,evaluation_date,max_score,school_year,eval_type,start_time,end_time,room_id,instructions) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
         ("Évaluation de français - période 1", subject_ids[("CE1", "Français")], class_map["CE1-A"], (today - timedelta(days=2)).isoformat(), 20, year, "Contrôle Continu", "08:30", "09:30", room_ids[1], "Grammaire et conjugaison."),
@@ -735,6 +745,8 @@ def seed_demo_data(db):
     # 8. Devoirs à la maison & Soumissions (due_date > today)
     hw_items = [
         ("Lecture & Compréhension : Les Fables", "Lire le texte p.18 et répondre aux 3 questions de compréhension sur le cahier.", subject_ids[("CP", "Français")], class_map["CP-A"], user_ids["prof.francais"], (today + timedelta(days=2)).isoformat()),
+        ("Calcul Mental & Additions", "Compléter les fiches d'exercices 1 et 2 du cahier de mathématiques.", subject_ids[("CP", "Mathématiques")], class_map["CP-A"], user_ids["enseignant"], (today + timedelta(days=4)).isoformat()),
+        ("Découverte : Les Saisons & La Nature", "Dessiner et légender les 4 saisons sur une feuille A4.", subject_ids[("CP", "Découverte du monde")], class_map["CP-A"], user_ids["enseignant"], (today + timedelta(days=6)).isoformat()),
         ("Exercices d'Arithmétique & Numération", "Résoudre les problèmes 1, 2 et 3 page 45 sur les fractions et décimaux.", subject_ids[("7ème Base", "Mathématiques")], class_map["7ème Base"], user_ids["enseignant"], (today + timedelta(days=3)).isoformat()),
         ("Dissertation : L'environnement et l'eau", "Rédiger un paragraphe argumentatif de 15 lignes sur l'économie de l'eau en Tunisie.", subject_ids[("7ème Base", "Français")], class_map["7ème Base"], user_ids["prof.francais"], (today + timedelta(days=5)).isoformat()),
         ("Mini-Projet Algorithmique en Python", "Créer un script calculant la moyenne pondérée des notes trimestrielles.", subject_ids[("7ème Base", "Informatique & Robotique")], class_map["7ème Base"], user_ids["enseignant"], (today + timedelta(days=6)).isoformat()),
@@ -864,6 +876,9 @@ def seed_demo_data(db):
         (user_ids["enseignant"], "internal", "Rappel : Conseil Pédagogique demain à 15h30 en Salle 1.", "queued"),
         (user_ids["parent2"], "internal", "L'absence de Yassine du " + (today - timedelta(days=2)).strftime("%d/%m") + " a été validée par la vie scolaire.", "delivered"),
         (admin_id, "internal", "Sauvegarde automatique quotidienne de la base de données effectuée avec succès.", "delivered"),
+        (user_ids["eleve"], "internal", "Nouvelle note enregistrée en Mathématiques : 18.5/20. Félicitations !", "delivered"),
+        (user_ids["eleve"], "internal", "Nouveau devoir de Mathématiques ('Calcul Mental') à rendre prochainement.", "queued"),
+        (user_ids["eleve"], "internal", "Rappel : Atelier Club Robotique & Drones ce samedi matin à 09h00.", "delivered"),
     ]
     for uid, ch, msg, st in notifs:
         db.execute(
@@ -1055,7 +1070,7 @@ def seed_demo_data(db):
         (admin_id, "SEED_INIT", "system", 1, "", "Données de démonstration Tunisie (DT) initialisées avec succès", now_sec),
     )
 
-    db.execute("INSERT OR REPLACE INTO demo_seed(seed_key,created_at) VALUES(?,?)", ("school-multi-tenant-isolation-v3", now_sec))
+    db.execute("INSERT OR REPLACE INTO demo_seed(seed_key,created_at) VALUES(?,?)", ("school-multi-tenant-isolation-v4", now_sec))
 
 
 def login_required(*roles):
