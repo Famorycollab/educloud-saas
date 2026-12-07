@@ -1278,7 +1278,7 @@ def register():
     return render_template("register.html", schools=schools, form=form, roles=PUBLIC_REGISTER_ROLES)
 
 
-@app.route("/logout", methods=["POST"])
+@app.route("/logout", methods=["GET", "POST"])
 @login_required()
 def logout():
     session.clear()
