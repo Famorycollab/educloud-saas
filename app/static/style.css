@@ -582,7 +582,7 @@ img { max-width: 100%; }
 .page-content {
   padding: 1.8rem 2rem 3rem;
   flex: 1;
-  animation: pageSlideIn 0.4s var(--ease) both;
+  animation: pageSlideIn 0.4s var(--ease) backwards;
 }
 .app-footer {
   padding: 1rem 2rem 1.5rem;
@@ -1893,6 +1893,12 @@ img { max-width: 100%; }
 /* ============================================================
    MODALS
    ============================================================ */
+.modal-backdrop {
+  z-index: 1050 !important;
+}
+.modal {
+  z-index: 1060 !important;
+}
 .modal-content {
   border-radius: 20px;
   border: none;

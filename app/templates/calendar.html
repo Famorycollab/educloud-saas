@@ -184,7 +184,16 @@
       <div class="cal-events-wrap overflow-hidden flex-grow-1">
         {% for ev in c.events %}
         <div class="cal-event-pill {{ ev.badge_class }}"
-             onclick="showEventModal('{{ ev.title|e }}', '{{ ev.type_label|e }}', '{{ ev.subject|default('')|e }}', '{{ ev.class|default('')|e }}', '{{ ev.date }}', '{{ ev.time }}', '{{ ev.room|default('')|e }}', '{{ ev.teacher|default('')|e }}', '{{ ev.details|default('')|e }}')"
+             data-ev-title="{{ ev.title }}"
+             data-ev-type="{{ ev.type_label }}"
+             data-ev-subject="{{ ev.subject|default('') }}"
+             data-ev-class="{{ ev.class|default('') }}"
+             data-ev-date="{{ ev.date }}"
+             data-ev-time="{{ ev.time }}"
+             data-ev-room="{{ ev.room|default('') }}"
+             data-ev-teacher="{{ ev.teacher|default('') }}"
+             data-ev-details="{{ ev.details|default('') }}"
+             onclick="openEventFromEl(this)"
              title="{{ ev.title }} ({{ ev.type_label }})">
           <i class="fa-solid {{ ev.icon }} fa-xs"></i>
           <span>{{ ev.title }}</span>
@@ -363,6 +372,20 @@ function toggleView(v) {
   }
 }
 
+function openEventFromEl(el) {
+  showEventModal(
+    el.getAttribute('data-ev-title') || '',
+    el.getAttribute('data-ev-type') || '',
+    el.getAttribute('data-ev-subject') || '',
+    el.getAttribute('data-ev-class') || '',
+    el.getAttribute('data-ev-date') || '',
+    el.getAttribute('data-ev-time') || '',
+    el.getAttribute('data-ev-room') || '',
+    el.getAttribute('data-ev-teacher') || '',
+    el.getAttribute('data-ev-details') || ''
+  );
+}
+
 function showEventModal(title, type, subject, className, date, time, room, teacher, details) {
   document.getElementById('modalEventTitle').innerText = title;
   var badge = document.getElementById('modalEventBadge');
@@ -392,7 +415,11 @@ function showEventModal(title, type, subject, className, date, time, room, teach
 
   document.getElementById('modalEventDetailsContent').innerText = details || 'Aucune consigne supplémentaire.';
 
-  var myModal = new bootstrap.Modal(document.getElementById('modalEventDetails'));
+  var modalEl = document.getElementById('modalEventDetails');
+  if (modalEl && modalEl.parentElement !== document.body) {
+    document.body.appendChild(modalEl);
+  }
+  var myModal = bootstrap.Modal.getOrCreateInstance(modalEl);
   myModal.show();
 }
 </script>

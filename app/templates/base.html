@@ -519,6 +519,13 @@
    EDUCLOUD — Base interactivity
    ===================================================== */
 
+// Ensure Bootstrap modals sit directly under <body> so page-content stacking contexts never trap them behind backdrop
+document.querySelectorAll('.modal').forEach(function(modalEl) {
+  if (modalEl.parentElement !== document.body) {
+    document.body.appendChild(modalEl);
+  }
+});
+
 // CSRF injection for POST forms
 document.querySelectorAll('form').forEach(function(form) {
   if ((form.method || 'get').toLowerCase() === 'post' && !form.querySelector('input[name=csrf_token]')) {
