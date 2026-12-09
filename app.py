@@ -434,9 +434,9 @@ def init_db():
                        ("comptable", generate_password_hash("compta123"), "accountant", "Sihem Mansouri", "compta@educloud.tn", 1))
 
         # Initialisation complète avec le jeu de données tunisien (DT)
-        if not db.execute("SELECT 1 FROM demo_seed WHERE seed_key='school-multi-tenant-isolation-v4'").fetchone():
+        if not db.execute("SELECT 1 FROM demo_seed WHERE seed_key='school-multi-tenant-isolation-v5'").fetchone():
             seed_demo_data(db)
-            db.execute("INSERT OR REPLACE INTO demo_seed(seed_key,created_at) VALUES(?,?)", ("school-multi-tenant-isolation-v4", datetime.now().isoformat(timespec="seconds")))
+            db.execute("INSERT OR REPLACE INTO demo_seed(seed_key,created_at) VALUES(?,?)", ("school-multi-tenant-isolation-v5", datetime.now().isoformat(timespec="seconds")))
 
         db.commit()
     except sqlite3.OperationalError as e:
@@ -1064,13 +1064,111 @@ def seed_demo_data(db):
         VALUES('Devoir Maison Algèbre & Géométrie', 'Exercices 1 à 4 page 42', ?, ?, ?, ?, ?, 2, 1)
     """, (sub2_math, c2_1, u2_ids["enseignant_horizon"], (today + timedelta(days=4)).isoformat(), year))
 
+    # ==================== SEED ÉCOLE 4 : UNIVERSITÉ INTERNATIONALE DE TUNIS ====================
+    ex_univ = db.execute("SELECT id FROM schools WHERE code='UNIV_TUNIS'").fetchone()
+    if ex_univ:
+        univ_sid = ex_univ[0]
+    else:
+        univ_sid = db.execute("""
+            INSERT INTO schools(name, code, city, country, address, phone, email, academic_year, plan, currency, active, created_at)
+            VALUES('Université Internationale de Tunis', 'UNIV_TUNIS', 'Tunis', 'Tunisie', 'Campus Universitaire El Manar', '+216 71 900 100', 'rectorat@uit-tunis.tn', ?, 'Enterprise SaaS Pro', 'DT', 1, ?)
+        """, (year, now_sec)).lastrowid
+
+    univ_users = [
+        ("recteur_univ", "director", "Prof. Dr. Slimane Ben Ali", "recteur@uit-tunis.tn", "directeur123"),
+        ("admin_univ", "admin", "Scolarité Centrale UIT", "scolarite@uit-tunis.tn", "admin123"),
+        ("comptable_univ", "accountant", "Nabila Chebbi (Finances UIT)", "finances@uit-tunis.tn", "compta123"),
+        ("prof_univ", "teacher", "Dr. Amira Khelifi (MCF)", "a.khelifi@uit-tunis.tn", "prof123"),
+        ("parent_univ", "parent", "Hedi Mansour", "h.mansour@example.test", "parent123"),
+        ("etudiant_univ", "student", "Youssef Mansour", "y.mansour@uit-tunis.tn", "eleve123"),
+    ]
+    u_univ = {}
+    for un, rl, fn, em, pw in univ_users:
+        ex_u = db.execute("SELECT id FROM users WHERE username=?", (un,)).fetchone()
+        if ex_u:
+            db.execute("UPDATE users SET password_hash=?, role=?, full_name=?, email=?, school_id=?, active=1 WHERE id=?",
+                       (generate_password_hash(pw), rl, fn, em, univ_sid, ex_u[0]))
+            u_univ[un] = ex_u[0]
+        else:
+            u_univ[un] = db.execute(
+                "INSERT INTO users(username,password_hash,role,full_name,email,school_id,active) VALUES(?,?,?,?,?,?,1)",
+                (un, generate_password_hash(pw), rl, fn, em, univ_sid)
+            ).lastrowid
+
+    # Filières / Classes Universitaires
+    cu_l3 = db.execute("INSERT INTO classes(name,level,section,capacity,school_year,school_id) VALUES('L3 Génie Logiciel & IA','Licence 3','GL-IA',45,?,?)", (year, univ_sid)).lastrowid
+    cu_m1 = db.execute("INSERT INTO classes(name,level,section,capacity,school_year,school_id) VALUES('M1 Data Science & Cloud','Master 1','DS-Cloud',35,?,?)", (year, univ_sid)).lastrowid
+    cu_m2 = db.execute("INSERT INTO classes(name,level,section,capacity,school_year,school_id) VALUES('M2 Cybersécurité & Réseaux','Master 2','Cyber',30,?,?)", (year, univ_sid)).lastrowid
+
+    # Matières Universitaires
+    su_cloud = db.execute("INSERT INTO subjects(name,coefficient,level,school_year,school_id,active) VALUES('Architecture Microservices & Cloud',3.5,'Master 1',?,?,1)", (year, univ_sid)).lastrowid
+    su_ia = db.execute("INSERT INTO subjects(name,coefficient,level,school_year,school_id,active) VALUES('Intelligence Artificielle & Deep Learning',4.0,'Licence 3',?,?,1)", (year, univ_sid)).lastrowid
+    su_bigdata = db.execute("INSERT INTO subjects(name,coefficient,level,school_year,school_id,active) VALUES('Big Data & Data Mining',3.0,'Master 1',?,?,1)", (year, univ_sid)).lastrowid
+    su_cyber = db.execute("INSERT INTO subjects(name,coefficient,level,school_year,school_id,active) VALUES('Sécurité des Systèmes',3.5,'Master 2',?,?,1)", (year, univ_sid)).lastrowid
+
+    # Amphithéâtres & Salles TP
+    ru_amphi = db.execute("INSERT INTO rooms(name,capacity,availability,school_year,school_id,active) VALUES('Amphithéâtre Ibn Khaldoun',120,'Disponible lun-sam',?,?,1)", (year, univ_sid)).lastrowid
+    ru_lab = db.execute("INSERT INTO rooms(name,capacity,availability,school_year,school_id,active) VALUES('Laboratoire Cloud & IA',40,'Disponible lun-sam',?,?,1)", (year, univ_sid)).lastrowid
+
+    # Affectations
+    for sub_u, cls_u in [(su_ia, cu_l3), (su_cloud, cu_m1), (su_bigdata, cu_m1), (su_cyber, cu_m2)]:
+        db.execute("INSERT OR IGNORE INTO teacher_assignments(teacher_id,subject_id,class_id,school_year,school_id) VALUES(?,?,?,?,?)",
+                   (u_univ["prof_univ"], sub_u, cls_u, year, univ_sid))
+
+    # 5 Étudiants Universitaires
+    univ_students = [
+        ("U-Étudiant1 Youssef", "Mansour", "2004-03-14", cu_l3, u_univ["parent_univ"], u_univ["etudiant_univ"], "+216 50 111 222"),
+        ("U-Étudiant2 Sarra", "Trabelsi", "2003-07-22", cu_m1, u_univ["parent_univ"], None, "+216 50 333 444"),
+        ("U-Étudiant3 Mehdi", "Gharbi", "2003-11-05", cu_m1, u_univ["parent_univ"], None, "+216 50 555 666"),
+        ("U-Étudiant4 Ines", "Bouazizi", "2002-05-19", cu_m2, u_univ["parent_univ"], None, "+216 50 777 888"),
+        ("U-Étudiant5 Rayen", "Jaziri", "2004-01-30", cu_l3, u_univ["parent_univ"], None, "+216 50 999 000"),
+    ]
+    st_univ_ids = []
+    for fn, ln, bd, cid, pid, suid, ph in univ_students:
+        st_univ_ids.append(db.execute("""
+            INSERT INTO students(first_name,last_name,birth_date,parent_name,parent_phone,parent_user_id,student_user_id,class_id,school_year,medical_notes,school_id,active)
+            VALUES(?,?,?,'Hedi Mansour',?,?,?,?,?,'Dossier universitaire complet',?,1)
+        """, (fn, ln, bd, ph, pid, suid, cid, year, univ_sid)).lastrowid)
+
+    # Emploi du temps Universitaire (Lundi à Samedi)
+    univ_tt = [
+        (cu_l3, u_univ["prof_univ"], su_ia, ru_amphi, 1, "08:30", "10:30"),
+        (cu_m1, u_univ["prof_univ"], su_cloud, ru_lab, 2, "09:00", "12:00"),
+        (cu_m1, u_univ["prof_univ"], su_bigdata, ru_amphi, 3, "14:00", "16:30"),
+        (cu_m2, u_univ["prof_univ"], su_cyber, ru_lab, 4, "10:00", "12:30"),
+        (cu_l3, u_univ["prof_univ"], su_ia, ru_lab, 5, "08:30", "11:00"),
+        (cu_m1, u_univ["prof_univ"], su_cloud, ru_amphi, 6, "09:00", "12:00"),
+    ]
+    for cid, tid, subid, rid, wd, st_t, en_t in univ_tt:
+        db.execute("INSERT INTO timetable(class_id,teacher_id,subject_id,room_id,weekday,start_time,end_time,school_year,school_id) VALUES(?,?,?,?,?,?,?,?,?)",
+                   (cid, tid, subid, rid, wd, st_t, en_t, year, univ_sid))
+
+    # Frais Universitaires & Paiements (DT)
+    db.execute("INSERT INTO fee_schedules(label,amount,due_date,school_year,school_id) VALUES('Frais d Inscription Universitaire & Labo',2800.0,?,?,?)",
+               ((today + timedelta(days=30)).isoformat(), year, univ_sid))
+    for st_uid in st_univ_ids[:4]:
+        db.execute("INSERT INTO payments(student_id,amount,paid_at,method,reference,school_year,created_by,school_id) VALUES(?,1400.0,?,'Virement bancaire',?,?,?,?)",
+                   (st_uid, (today - timedelta(days=7)).isoformat(), f"REC-2026-U{st_uid}", year, u_univ["comptable_univ"], univ_sid))
+
+    # Évaluations & Notes Universitaires (/20)
+    ev_u1 = db.execute("INSERT INTO evaluations(title,subject_id,class_id,evaluation_date,max_score,school_year,eval_type,school_id) VALUES('Examen Partiel Deep Learning & IA',?,?,?,20,?,'Partiel',?)",
+                       (su_ia, cu_l3, (today - timedelta(days=3)).isoformat(), year, univ_sid)).lastrowid
+    db.execute("INSERT OR REPLACE INTO grades(evaluation_id,student_id,score,comment,school_id) VALUES(?,?,17.5,'Très bon niveau académique',?)", (ev_u1, st_univ_ids[0], univ_sid))
+    db.execute("INSERT OR REPLACE INTO grades(evaluation_id,student_id,score,comment,school_id) VALUES(?,?,16.0,'Bon travail',?)", (ev_u1, st_univ_ids[4], univ_sid))
+
+    # Devoir & Événement Universitaire
+    db.execute("INSERT INTO homework(title,description,subject_id,class_id,teacher_id,due_date,school_year,school_id,active) VALUES('Projet PFE : Architecture Cloud & IA','Déposer le rapport d avancement et le dépôt Git.',?,?,?,?,?, ?,1)",
+               (su_ia, cu_l3, u_univ["prof_univ"], (today + timedelta(days=6)).isoformat(), year, univ_sid))
+    db.execute("INSERT INTO school_events(title,event_type,start_date,end_date,start_time,end_time,description,audience,school_year,created_by,created_at,school_id) VALUES('Conférence Internationale IA & Cloud Computing','event',?,?,'09:30','16:30','Keynotes et présentations des projets Master & Licence.','all',?,?,?,?)",
+               ((today + timedelta(days=9)).isoformat(), (today + timedelta(days=9)).isoformat(), year, u_univ["recteur_univ"], now_sec, univ_sid))
+
     # 16. Journal d'audit initial
     db.execute(
         "INSERT INTO audit_log(user_id,action,entity,entity_id,old_values,new_values,created_at) VALUES(?,?,?,?,?,?,?)",
         (admin_id, "SEED_INIT", "system", 1, "", "Données de démonstration Tunisie (DT) initialisées avec succès", now_sec),
     )
 
-    db.execute("INSERT OR REPLACE INTO demo_seed(seed_key,created_at) VALUES(?,?)", ("school-multi-tenant-isolation-v4", now_sec))
+    db.execute("INSERT OR REPLACE INTO demo_seed(seed_key,created_at) VALUES(?,?)", ("school-multi-tenant-isolation-v5", now_sec))
 
 
 def login_required(*roles):
