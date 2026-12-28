@@ -101,7 +101,7 @@ def create_guide_docx():
     p.runs[0].font.color.rgb = c_blue_primary
 
     p2 = cell_u1_r.paragraphs[0]
-    run_link = p2.add_run("https://educloud-saas.onrender.com/login\n")
+    run_link = p2.add_run("https://educloudsaas.pythonanywhere.com/login\n")
     run_link.font.bold = True
     run_link.font.size = Pt(10.5)
     run_link.font.color.rgb = c_blue_primary
@@ -242,7 +242,7 @@ Madame la Professeure,
 J'ai le plaisir de vous transmettre les accès et la documentation officielle de notre projet de fin d'études « EduCloud SaaS — Espace École », une application Web moderne de gestion scolaire primaire intégrant un Centre Décisionnel Business Intelligence (10 dashboards analytiques).
 
 1. Lien d'accès direct en ligne (accessible 24h/24) :
-👉 https://educloud-saas.onrender.com/login
+👉 https://educloudsaas.pythonanywhere.com/login
 
 2. Code source & Versioning GitHub :
 👉 https://github.com/Famorycollab/educloud-saas
